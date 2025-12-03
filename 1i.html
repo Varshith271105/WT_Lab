@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Show data</title>
+</head>
+<body>
+    <button onclick="loadData()">Click Button</button>
+    <div id="ShowData"></div>
+    <script>
+        function loadData(){
+            fetch("1i.json")
+                .then(res=>res.json())
+                .then(({student})=>{
+                    let table = "<table border=2><tr>";
+                    const headers = Object.keys(student[0]);
+                    headers.forEach((h)=>{
+                        table+=`<th>${h}</th>`;
+                    });
+                    table+="</tr>";
+                    student.forEach((st)=>{
+                        table+="<tr>";
+                        headers.forEach((h)=>{table+=`<td>${st[h]}</td>`});
+                        table+="</tr>"
+                    })
+                    table+="</table>";
+                document.getElementById("ShowData").innerHTML=table;
+                })
+        }
+    </script>
+</body>
+</html>

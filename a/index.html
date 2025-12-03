@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Student CRUD</title>
+</head>
+<body>
+
+<h2>Student Management</h2>
+
+<!-- Form -->
+<input id="rollNo" placeholder="Roll No">
+<input id="name" placeholder="Name">
+<input id="course" placeholder="Course">
+<input id="branch" placeholder="Branch">
+
+<button onclick="addStudent()">Add</button>
+<button onclick="updateStudent()">Update</button>
+<button onclick="deleteStudent()">Delete</button>
+
+<h3>Search</h3>
+<input id="searchRoll" placeholder="Enter Roll No">
+<button onclick="searchStudent()">Search</button>
+<p id="msg"></p>
+
+<h3>All Students</h3>
+<table>
+  <thead>
+    <tr><th>Roll</th><th>Name</th><th>Course</th><th>Branch</th></tr>
+  </thead>
+  <tbody id="rows"></tbody>
+</table>
+
+<script>
+const API = "http://localhost:3000";
+const $ = id => document.getElementById(id);
+const show = msg => { $('msg').innerText = msg; $('msg').style.display = 'block'; };
+
+function data() {
+  return {
+    rollNo: $('rollNo').value,
+    name: $('name').value,
+    course: $('course').value,
+    branch: $('branch').value
+  };
+}
+
+async function load(){
+  const r = await fetch(`${API}/api/students`);
+  const d = await r.json();
+  $('rows').innerHTML = d.map(s =>
+    `<tr><td>${s.rollNo}</td><td>${s.name}</td><td>${s.course}</td><td>${s.branch}</td></tr>`
+  ).join('');
+}
+
+async function addStudent(){
+  await fetch(`${API}/api/add`, {method:"POST",headers:{'Content-Type':'application/json'},body:JSON.stringify(data())});
+  show("Added"); load();
+}
+
+async function updateStudent(){
+  await fetch(`${API}/api/update`, {method:"PUT",headers:{'Content-Type':'application/json'},body:JSON.stringify(data())});
+  show("Updated"); load();
+}
+
+async function deleteStudent(){
+  await fetch(`${API}/api/delete`, {method:"DELETE",headers:{'Content-Type':'application/json'},body:JSON.stringify({rollNo:$('rollNo').value})});
+  show("Deleted"); load();
+}
+
+async function searchStudent(){
+  const roll = $('searchRoll').value;
+  const r = await fetch(`${API}/api/search`, {method:"POST",headers:{'Content-Type':'application/json'},body:JSON.stringify({searchRoll:roll})});
+  const s = await r.json();
+  show(s ? `Found: ${s.name} (${s.branch})` : "Not Found");
+}
+
+// load at start
+load();
+</script>
+
+</body>
+</html>
